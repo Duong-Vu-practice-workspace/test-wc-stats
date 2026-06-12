@@ -1,0 +1,7 @@
+backend/.git
+frontend/.git
+frontend/venv
+backend/target
+*.md
+.git
+.env

@@ -1,0 +1,53 @@
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+    image: duongvct/wc-backend
+    container_name: wc-backend
+    ports:
+      - "8080:8080"
+    env_file:
+      - .env
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/api/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  executor:
+    build:
+      context: .
+      dockerfile: Dockerfile.executor
+    image: duongvct/wc-executor
+    container_name: wc-executor
+    ports:
+      - "8081:8081"
+    env_file:
+      - .env
+    environment:
+      - KAFKA_BOOTSTRAP_SERVERS=${KAFKA_BOOTSTRAP_SERVERS}
+      - KAFKA_CA_PEM_LOCATION=/app/ca.pem
+      - KAFKA_SVC_PEM_LOCATION=/app/svc.pem
+    volumes:
+      - ./backend/ca.pem:/app/ca.pem:ro
+      - ./backend/svc.pem:/app/svc.pem:ro
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile.frontend
+    image: duongvct/wc-frontend
+    container_name: wc-frontend
+    ports:
+      - "8501:8501"
+    environment:
+      - BACKEND_URL=http://backend:8080/api
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: unless-stopped
