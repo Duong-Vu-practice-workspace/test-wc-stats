@@ -212,6 +212,8 @@ elif page == "🎯 Match Detail":
                     fig.add_trace(go.Bar(name='Away', x=chart_df['Stat'], y=chart_df['Away'], marker_color='#ef4444'))
                     fig.update_layout(barmode='group', title="Match Stats Comparison")
                     st.plotly_chart(fig, use_container_width=True)
+            else:
+                st.info("No match statistics available. Match details may not have been synced yet.")
 
         with tab2:
             st.subheader("Shot Map")
@@ -302,6 +304,8 @@ elif page == "🎯 Match Detail":
                 col1, col2 = st.columns(2)
                 with col1:
                     st.write(f"**{match_info['homeTeamName']}**")
+                    if home_players.empty:
+                        st.write("No player data")
                     for _, p in home_players.iterrows():
                         if p['stats']:
                             try:
@@ -321,6 +325,8 @@ elif page == "🎯 Match Detail":
 
                 with col2:
                     st.write(f"**{match_info['awayTeamName']}**")
+                    if away_players.empty:
+                        st.write("No player data")
                     for _, p in away_players.iterrows():
                         if p['stats']:
                             try:
@@ -337,6 +343,8 @@ elif page == "🎯 Match Detail":
                                         break
                             except json.JSONDecodeError:
                                 pass
+            else:
+                st.info("No player statistics available. Match details may not have been synced yet.")
 
         with tab4:
             st.subheader("Match Events")
